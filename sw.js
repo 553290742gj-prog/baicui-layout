@@ -1,4 +1,4 @@
-const CACHE='baicui-shell-v5-1';const SHELL=['./','./index.html','./app.css?v=5','./core.js','./history.js','./app.js?v=5','./seeds.js','./manifest.webmanifest','./icon-192.png'];
+const CACHE='baicui-shell-v6';const SHELL=['./','./index.html','./app.css?v=6','./core.js?v=6','./history.js','./app.js?v=6','./seeds.js','./manifest.webmanifest','./icon-192.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)));});
 self.addEventListener('message',e=>{if(e.data==='SKIP_WAITING')self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('baicui-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
