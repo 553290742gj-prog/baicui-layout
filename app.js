@@ -29,7 +29,7 @@ document.addEventListener('selectionchange',selected);
 function nav(route,id){histories.get(state.id)?.boundary();state.route=route;if(id)state.id=id;state.active=null;state.selection=null;render();window.scrollTo(0,0);}
 function shell(content){return `<div class="shell">${content}</div>`;}
 function home(){const list=[...state.docs].sort((a,b)=>b.updated-a.updated);app.innerHTML=shell(`<header class="topbar"><div class="brand">百萃排版</div><div class="top-actions"><button class="text-btn" data-act="import">导入草稿</button><button class="icon-btn" data-act="shop" aria-label="店铺信息">${icon('shop')}</button></div></header><main class="home"><div class="eyebrow">自由写，自由排</div><div class="home-heading"><div><h1>我的文章</h1><p class="sub">从空白开始，选一种喜欢的样式</p></div><button class="primary" data-act="new">写一篇</button></div><div>${list.length?list.map(d=>{const photo=d.blocks.find(b=>b.type==='image'&&C.safeImage(b.src));return `<div class="draft"><button class="draft-open" data-act="open" data-id="${e(d.id)}"><div class="draft-copy"><h2>${e(d.title||'未命名文章')}</h2><div class="meta">${({clean:'简洁',airy:'留白',warm:'温润'})[d.style]||'自由排版'} · 本机草稿</div></div>${photo?`<img class="draft-img" src="${e(C.safeImage(photo.src))}" alt="文章图片">`:'<div class="draft-img draft-placeholder">百</div>'}</button><button class="icon-btn draft-menu" data-act="draft-menu" data-id="${e(d.id)}" aria-label="${e(d.title)}的更多操作">${icon('more')}</button></div>`;}).join(''):'<p class="empty">还没有草稿。<br>写一篇，或导入手机保存的文件。</p>'}</div><p class="home-note">草稿保存在当前浏览器。iPad 与电脑之间请用文件接续。<br><button data-act="help">第一次使用？看看怎么交给电脑</button></p></main><div class="new-mobile"><button class="primary" data-act="new">写一篇</button></div>`);}
-function editor(){const d=doc();if(!d)return nav('home');history();app.innerHTML=shell(`<header class="topbar edit-nav"><button class="icon-btn" data-act="home" aria-label="返回我的文章">${icon('back')}</button><div class="history-actions"><button class="icon-btn" data-act="history-undo" aria-label="撤销修改" title="撤销修改" ${history()?.past.length?'':'disabled'}>↶</button><button class="icon-btn" data-act="history-redo" aria-label="重做修改" title="重做修改" ${history()?.future.length?'':'disabled'}>↷</button></div><div><button class="text-btn" data-act="article-style">样式</button><button class="text-btn" data-act="preview">预览</button></div></header><div id="save-state" class="save-state ${state.saveError?'storage-error':''}">${state.saveError?'保存失败，请导出备份':'已保存到本机'}</div><div class="edit-workspace"><main class="editor ${e(d.template)} style-${e(d.style||'airy')}"><textarea class="edit-title" rows="1" aria-label="文章标题" id="doc-title" placeholder="写一个标题">${e(d.title)}</textarea><input class="edit-subtitle" id="doc-subtitle" aria-label="文章副标题" placeholder="副标题（可不填）" value="${e(d.subtitle)}"><div id="blocks">${d.blocks.length?d.blocks.map(renderBlock).join(''):'<p class="empty-editor">先加一段文字，或放一张照片。<br>内容、顺序和样式都由你决定。</p>'}</div><section class="document-settings"><label class="check"><input type="checkbox" id="include-shop" ${d.includeShop?'checked':''}>文末加入地址与营业时间</label><label class="check"><input type="checkbox" id="include-qr" ${d.includeQr?'checked':''}>文末加入联系二维码</label><button data-act="shop">编辑门店信息与二维码</button></section></main><aside class="live-preview" aria-label="实时文章预览"><div class="live-label"><strong>实时预览</strong><span>内容会随编辑更新</span></div><div id="live-paper">${paper(d)}</div></aside></div><div class="bottom-tools editor-tools"><div class="bottom-inner"><button class="tool" data-act="add-text">${icon('text')}加文字</button><button class="tool" data-act="add-image">${icon('image')}加照片</button></div></div>`);}
+function editor(){const d=doc();if(!d)return nav('home');history();app.innerHTML=shell(`<header class="topbar edit-nav"><button class="icon-btn" data-act="home" aria-label="返回我的文章">${icon('back')}</button><div class="history-actions"><button class="icon-btn" data-act="history-undo" aria-label="撤销修改" title="撤销修改" ${history()?.past.length?'':'disabled'}>↶</button><button class="icon-btn" data-act="history-redo" aria-label="重做修改" title="重做修改" ${history()?.future.length?'':'disabled'}>↷</button></div><div><button class="text-btn" data-act="article-style">样式</button><button class="text-btn" data-act="preview">预览</button></div></header><div id="save-state" class="save-state ${state.saveError?'storage-error':''}">${state.saveError?'保存失败，请导出备份':'已保存到本机'}</div><div class="edit-workspace"><main class="editor ${e(d.template)} style-${e(d.style||'airy')}"><textarea class="edit-title" rows="1" aria-label="文章标题" id="doc-title" placeholder="写一个标题">${e(d.title)}</textarea><input class="edit-subtitle" id="doc-subtitle" aria-label="文章副标题" placeholder="副标题（可不填）" value="${e(d.subtitle)}"><div id="blocks">${insertControl('start')}${d.blocks.map(b=>renderBlock(b)+insertControl(b.id)).join('')}</div><section class="document-settings"><label class="check"><input type="checkbox" id="include-shop" ${d.includeShop?'checked':''}>文末加入地址与营业时间</label><label class="check"><input type="checkbox" id="include-qr" ${d.includeQr?'checked':''}>文末加入联系二维码</label><button data-act="shop">编辑门店信息与二维码</button></section></main><aside class="live-preview" aria-label="实时文章预览"><div class="live-label"><strong>实时预览</strong><span>内容会随编辑更新</span></div><div id="live-paper">${paper(d)}</div></aside></div><div class="bottom-tools editor-tools"><div class="bottom-inner"><button class="tool" data-act="add-text">${icon('text')}加文字</button><button class="tool" data-act="add-image">${icon('image')}加照片</button></div></div>`);}
 function imageStyle(b){return b.cropRatio?' style="aspect-ratio:'+Number(b.cropRatio)+';height:auto;object-fit:cover;object-position:center '+(Number(b.cropY)||50)+'%;"':'';}
 function renderBlock(b){const active=b.id===state.active;let content;if(b.type==='image')content=`<img src="${e(C.safeImage(b.src))}"${imageStyle(b)} alt="${e(b.caption||'文章照片')}">${b.caption?`<figcaption>${e(b.caption)}</figcaption>`:''}`;else content=`<${b.type==='heading'?'h2':'p'} class="block-text" style="${blockCss(b)}" contenteditable="true" spellcheck="false" data-edit="${e(b.id)}" data-placeholder="点这里写文字" role="textbox" aria-multiline="true" aria-label="${b.type==='heading'?'小标题':'正文段落'}">${C.renderText(b.text,b.marks)}</${b.type==='heading'?'h2':'p'}>`;
 return `<section class="block ${active?'active ':''}${b.align==='center'?'center':''}" data-block="${e(b.id)}">${content}${active?tools(b):''}</section>`;}
@@ -66,9 +66,100 @@ function shopSheet(){const d=doc();state.workingShop=clone(d&&state.route!=='hom
 function drawShop(){const s=state.workingShop;modal('门店信息',`<p>地址、营业时间和二维码会按文章开关加入文末。</p>${field('店名','shop-name',s.name)}${field('地址','shop-address',s.address,true)}${field('营业时间','shop-hours',s.hours)}${field('联系电话','shop-phone',s.phone)}${[['wechat','微信联系'],['mini','小程序']].map(([k,label])=>`<div class="qr-setting">${s[k]?`<img src="${e(C.safeImage(s[k]))}" alt="${label}二维码">`:''}<strong>${label}</strong><button data-act="shop-photo" data-key="${k}">${s[k]?'替换':'添加'}</button>${s[k]?`<button data-act="shop-remove" data-key="${k}">移除</button>`:''}</div>`).join('')}<p>保存后用于${doc()&&state.route!=='home'?'当前文章及新建文章':'以后新建的文章'}，其他已有文章不会被改写。</p><button class="primary sheet-full" data-act="save-shop">保存门店信息</button>`);}
 function captureShop(){if(!state.workingShop)return;for(const [key,id] of [['name','shop-name'],['address','shop-address'],['hours','shop-hours'],['phone','shop-phone']])state.workingShop[key]=$("#"+id)?.value||'';}
 async function importFile(file){if(!file)return;if(file.size>50*1024*1024)return toast('草稿超过 50MB，请减少图片后重试');try{const data=JSON.parse(await file.text()),d=C.validateFile(data);state.docs.push(d);await persist();nav('edit',d.id);toast('已导入为一篇新草稿');}catch(err){toast(err instanceof SyntaxError?'无法读取草稿，请选择 .baicui.json 文件':err.message);}}
-function addBlock(type,options={}){const d=doc();if(!d)return;const b={id:C.uid(),type,text:'',marks:[],align:'left',...options};const i=d.blocks.findIndex(x=>x.id===state.active);d.blocks.splice(i<0?d.blocks.length:i+1,0,b);state.active=b.id;touch();editor();const node=[...document.querySelectorAll('.block')].find(n=>n.dataset.block===b.id);node?.scrollIntoView({block:'center',behavior:'smooth'});if(type!=='image')node?.querySelector('[contenteditable]')?.focus();}
-let replaceTarget=null;
-async function photos(files){const list=[...files];if(!list.length)return;for(const f of list){if(!/^image\/(jpeg|png|webp|gif)$/.test(f.type)){toast('请选择 JPG、PNG、WebP 或 GIF 图片');continue;}if(f.size>10*1024*1024){toast('单张图片请小于 10MB');continue;}try{const src=await readFile(f);if(replaceTarget){const b=doc()?.blocks.find(b=>b.id===replaceTarget);if(b){b.src=src;touch();editor();}replaceTarget=null;}else addBlock('image',{src,caption:''});}catch(err){toast(err.message);}}}
+function insertControl(anchor){
+  return `<button class="insert-gap" data-act="insert-menu" data-anchor="${e(anchor)}" aria-label="${anchor==='start'?'在正文开头插入':'在此段后插入'}"> <span aria-hidden="true">+</span></button>`;
+}
+
+function showInsertMenu(anchor){
+  state.insertAnchor=anchor;
+  modal('在这里插入',
+    row('insert-text','正文','','text')+
+    row('insert-heading','小标题','','text')+
+    row('insert-photos','照片','可一次选择多张','image')+
+    row('paste-article','粘贴长文','按空行分成多段','copy'));
+}
+
+function insertBlocks(items,anchor=state.active){
+  const d=doc();
+  if(!d||!items.length)return;
+  if(d.blocks.length+items.length>500)return toast('一篇文章最多放 500 段内容');
+  const index=anchor==='start'?-1:anchor?d.blocks.findIndex(b=>b.id===anchor):d.blocks.length-1;
+  if(anchor&&anchor!=='start'&&index<0)return toast('插入位置已移除，请重新选择位置');
+  const added=items.map(item=>({id:C.uid(),type:'text',text:'',marks:[],align:'left',...item}));
+  d.blocks.splice(index+1,0,...added);
+  state.active=added[0].id;
+  state.selection=null;
+  if(sheet.open)sheet.close();
+  touch();
+  editor();
+  const node=[...document.querySelectorAll('.block')].find(n=>n.dataset.block===state.active);
+  if(added.length===1)node?.querySelector('[contenteditable]')?.focus({preventScroll:true});
+  node?.scrollIntoView({block:'nearest'});
+  return true;
+}
+
+function pasteParagraphs(){
+  const paragraphs=$('#paste-content').value.trim().split(/\r?\n(?:[^\S\r\n]*\r?\n)+/).map(p=>p.trim()).filter(Boolean);
+  if(!paragraphs.length)return toast('先粘贴或输入文章内容');
+  const existingLength=doc().blocks.reduce((sum,b)=>sum+(b.text?.length||0),0);
+  if(paragraphs.some(p=>p.length>100000)||existingLength+paragraphs.join('').length>500000){
+    return toast('文字超出草稿容量，请缩短内容后再试');
+  }
+  if(insertBlocks(paragraphs.map(text=>({text})),state.insertAnchor)){
+    toast(`已插入 ${paragraphs.length} 段文字`);
+  }
+}
+
+let photoRequest=null;
+let readingPhotos=false;
+function choosePhotos({anchor=state.active,replaceId=null}={}){
+  if(readingPhotos)return toast('照片正在导入，请稍等');
+  photoRequest={documentId:doc().id,anchor,replaceId};
+  if(sheet.open)sheet.close();
+  const input=$('#photo-file');
+  input.multiple=!replaceId;
+  input.click();
+}
+
+async function photos(files,request){
+  if(!files.length||!request)return;
+  readingPhotos=true;
+  const ready=[];
+  let skipped=0;
+  let reason='';
+  try{
+    if(files.length>1)toast(`正在读取 ${files.length} 张照片…`);
+    for(const file of files){
+      if(!/^image\/(jpeg|png|webp|gif)$/.test(file.type)){
+        skipped++;
+        reason='请使用 JPG、PNG、WebP 或 GIF';
+      }else if(file.size>10*1024*1024){
+        skipped++;
+        reason='单张照片最多 10MB';
+      }else{
+        try{ready.push(await readFile(file));}
+        catch{skipped++;reason='有照片读取失败';}
+      }
+    }
+    if(state.route!=='edit'||doc()?.id!==request.documentId){
+      return toast('已切换文章，照片未添加');
+    }
+    if(!ready.length)return toast(reason||'没有可用的照片');
+    if(request.replaceId){
+      const target=doc().blocks.find(b=>b.id===request.replaceId);
+      if(!target)return toast('原照片已移除');
+      target.src=ready[0];
+      touch();
+      updateBlockView(target);
+      return toast('照片已替换');
+    }
+    if(insertBlocks(ready.map(src=>({type:'image',src,caption:''})),request.anchor)){
+      toast(`已添加 ${ready.length} 张照片${skipped?`，跳过 ${skipped} 张（${reason}）`:''}`);
+    }
+  }finally{
+    readingPhotos=false;
+  }
+}
 app.addEventListener('focusin',ev=>{if(ev.target.matches('[data-edit]')){history()?.boundary();activate(ev.target.dataset.edit);}});
 app.addEventListener('click',ev=>{const area=ev.target.closest('[data-block]');if(area&&!ev.target.closest('[data-act]'))activate(area.dataset.block);});
 app.addEventListener('input',ev=>{const el=ev.target,d=doc();if(!d)return;if(el.id==='doc-title'){d.title=el.value.slice(0,200);touch('title');}else if(el.id==='doc-subtitle'){d.subtitle=el.value.slice(0,500);touch('subtitle');}else if(el.dataset.edit){const b=d.blocks.find(b=>b.id===el.dataset.edit);if(b){const next=el.innerText.replace(/\r/g,'').slice(0,100000);b.marks=C.editMarks(b.text,next,b.marks);b.text=next;touch(b.id);}}});
@@ -85,10 +176,22 @@ if(act==='draft-export')return exportProject();if(act==='delete-doc'){const i=st
 if(act==='undo'){state.undo?.();state.undo=null;$('#toast').classList.remove('show');return;}
 if(act==='save-shop'){captureShop();const clean=C.cleanShop(state.workingShop);state.shop=clean;if(d&&state.route!=='home'){d.shop=clone(clean);touch();}await persist();sheet.close();render();toast('门店信息已保存');return;}
 if(act==='shop-photo'){captureShop();state.shopTarget=btn.dataset.key;$('#shop-file').click();return;}if(act==='shop-remove'){captureShop();state.workingShop[btn.dataset.key]='';drawShop();return;}
-if(act==='add-text')return addBlock('text');if(act==='add-image'){$('#photo-file').multiple=true;replaceTarget=null;$('#photo-file').click();return;}
+if(act==='add-text')return insertBlocks([{type:'text'}]);
+if(act==='add-image')return choosePhotos();
+if(act==='insert-menu')return showInsertMenu(btn.dataset.anchor);
+if(act==='insert-text'||act==='insert-heading'){
+  return insertBlocks([{type:act==='insert-heading'?'heading':'text'}],state.insertAnchor);
+}
+if(act==='insert-photos')return choosePhotos({anchor:state.insertAnchor});
+if(act==='paste-article'){
+  modal('粘贴长文',`<div class="field"><label for="paste-content">文章内容</label><textarea id="paste-content" rows="7" placeholder="在这里粘贴文字"></textarea></div><p>空行会分成新段，同一段里的换行会保留。</p><button class="primary sheet-full" data-act="paste-insert">分段插入</button>`);
+  $('#paste-content').focus();
+  return;
+}
+if(act==='paste-insert')return pasteParagraphs();
 if(!d||!b)return;if(act==='block-more')return moreBlock(b);if(['up','down','remove','image-caption','unmark'].includes(act)&&sheet.open)sheet.close();
 if(act==='block-style')return blockStyle(b);if(act==='save-block-style'){if(b.type==='image'){b.imageWidth=Number($('#block-width').value);b.cropRatio=Number($('#block-crop').value)||undefined;}else{b.type=$('#block-role').value;b.fontSize=Number($('#block-size').value)||undefined;b.align=$('#block-align').value;b.spaceAfter=Number($('#block-space').value)||undefined;}touch();sheet.close();updateBlockView(b);return;}if(act==='image-fit'){b.cropRatio=b.cropRatio?undefined:1.4;b.cropY=50;touch();updateBlockView(b);return;}
-if(act==='replace-image'){replaceTarget=b.id;$('#photo-file').multiple=false;$('#photo-file').click();return;}
+if(act==='replace-image')return choosePhotos({replaceId:b.id});
 if(act==='image-caption')return modal('照片图注',field('简短描述（可不填）','caption-value',b.caption||'')+'<button class="primary sheet-full" data-act="save-caption">保存图注</button>');
 if(act==='save-caption'){b.caption=$('#caption-value').value.slice(0,2000);sheet.close();touch();updateBlockView(b);return;}
 if(act==='mark'){const s=state.selection;if(!s||s.block!==b.id||s.end<=s.start)return toast('先长按选择要强调的文字，再点“标重点”');b.marks=C.cleanMarks([...(b.marks||[]),{start:s.start,end:s.end}],b.text.length);touch();updateBlockView(b);state.selection=null;return;}
@@ -98,7 +201,13 @@ if(act==='align'){b.align=b.align==='center'?'left':'center';touch();updateBlock
 const index=d.blocks.indexOf(b);if(act==='up'||act==='down'){const target=index+(act==='up'?-1:1);if(target<0||target>=d.blocks.length)return;[d.blocks[index],d.blocks[target]]=[d.blocks[target],d.blocks[index]];touch();editor();return;}
 if(act==='remove'){d.blocks.splice(index,1);const id=d.id;state.undo=()=>{if(doc()?.id===id)restoreHistory('undo');};state.active=null;touch();editor();toast('内容已移除',true);}
 });
-$('#photo-file').addEventListener('change',async ev=>{await photos(ev.target.files);ev.target.value='';});
+$('#photo-file').addEventListener('change',ev=>{
+  const files=[...ev.target.files];
+  ev.target.value='';
+  const request=photoRequest;
+  photoRequest=null;
+  void photos(files,request);
+});
 $('#import-file').addEventListener('change',async ev=>{await importFile(ev.target.files[0]);ev.target.value='';});
 $('#shop-file').addEventListener('change',async ev=>{const f=ev.target.files[0];if(f&&state.workingShop){if(f.size>5*1024*1024)toast('二维码图片请小于 5MB');else if(!/^image\/(jpeg|png|webp)$/.test(f.type))toast('二维码请选择 JPG、PNG 或 WebP');else{state.workingShop[state.shopTarget]=await readFile(f);drawShop();}}ev.target.value='';});
 sheet.addEventListener('click',ev=>{if(ev.target===sheet){const r=sheet.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)sheet.close();}});

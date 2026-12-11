@@ -27,3 +27,35 @@
 @media (min-width:601px) and (max-width:979px){.editor{max-width:690px;padding-left:42px;padding-right:42px}.home{max-width:720px}.paper{max-width:460px}.topbar.edit-nav{max-width:760px}}
 @media(pointer:coarse){.block-tools .small{min-height:44px;padding:10px 13px;font-size:14px}.qr-setting button{min-height:44px}.text-btn{min-height:46px}.tool{min-height:52px}.sheet-row{min-height:88px}}
 @media print{.live-preview{display:none!important}}
+
+.insert-gap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 36px;
+  color: #854330;
+}
+.insert-gap::before, .insert-gap::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--line);
+}
+.insert-gap span {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid #d0a996;
+  border-radius: 3px;
+  line-height: 1;
+  font-size: 17px;
+}
+.insert-gap:is(:hover,:focus-visible) span { background: var(--wash); }
+#paste-content { min-height: 140px; font-size: 16px; }
+@media (pointer: coarse) {
+  .insert-gap { min-height: 44px; }
+}
+@media print {
+  .insert-gap { display: none !important; }
+}
