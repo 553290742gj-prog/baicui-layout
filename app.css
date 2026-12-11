@@ -197,3 +197,25 @@
   font-size: 12px;
 }
 .publish-pdf { margin-top: 8px; }
+.outline-toggle[hidden] { display: none; }
+.outline-toggle.tool { color: #854330; }
+.preview-top-tools { display: flex; align-items: center; gap: 4px; }
+.outline-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.outline-list li + li { border-top: 1px solid var(--line); }
+.outline-list button {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 13px 4px;
+  text-align: left;
+  font-size: 15px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.outline-list button:is(:hover,:focus-visible) { color: #854330; }
+#blocks .block[tabindex="-1"] { scroll-margin-top: 24px; }
+.paper-wrap h2[tabindex="-1"] { scroll-margin-top: 92px; }
