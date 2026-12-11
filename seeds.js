@@ -1,0 +1,1 @@
+window.BAICUI_SEEDS={"docs": [], "shop": {"name": "百萃 BITE&CHEW", "address": "广州市天河区员村街道\n员村一横路西街百兴园1号", "hours": "08:00–20:00", "phone": "18902400977", "wechat": "wechat-qr.jpg", "mini": "mini-code.jpg"}};
